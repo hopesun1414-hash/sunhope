@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Sun Hope Admin</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    color: #111827;
+}
+
+header {
+    background: #111827;
+    color: white;
+    padding: 20px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+.container {
+    max-width: 800px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+textarea {
+    min-height: 180px;
+}
+
+button {
+    background: #111827;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 7px;
+    font-weight: bold;
+    margin: 5px;
+}
+
+.edit {
+    background: #2563eb;
+}
+
+.delete {
+    background: #dc2626;
+}
+
+.hidden {
+    display: none;
+}
+
+.article {
+    border-top: 1px solid #ddd;
+    padding: 18px 0;
+}
+
+.article img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.category {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.success {
+    color: green;
+    font-weight: bold;
+}
+
+.error {
+    color: red;
+    font-weight: bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>☀️ Sun Hope Admin</h1>
+
+</header>
+
+
+<div class="container">
+
+
+<!-- LOGIN -->
+
+<div id="loginBox" class="card">
+
+<h2>Admin Login</h2>
+
+<label>Email</label>
+
+<input
+id="email"
+type="email"
+placeholder="Enter email"
+>
+
+<label>Password</label>
+
+<input
+id="password"
+type="password"
+placeholder="Enter password"
+>
+
+<button onclick="login()">
+Login
+</button>
+
+<p id="loginMessage"></p>
+
+</div>
+
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="hidden">
+
+
+<div class="card">
+
+<h2>Dashboard</h2>
+
+<button onclick="openArticleForm()">
+📰 Add New Article
+</button>
+
+<button onclick="logout()">
+🚪 Log Out
+</button>
+
+</div>
+
+
+<!-- ARTICLE FORM -->
+
+<div id="articleForm" class="card hidden">
+
+<h2 id="formTitle">
+📰 Add New Article
+</h2>
+
+<label>Article Title</label>
+
+<input
+id="title"
+type="text"
+placeholder="Enter article title"
+>
+
+
+<label>Category</label>
+
+<select id="category">
+
+<option>Kenya</option>
+<option>World</option>
+<option>Business</option>
+<option>Sports</option>
+<option>Technology</option>
+<option>Opinion</option>
+
+</select>
+
+
+<label>Image URL</label>
+
+<input
+id="image"
+type="text"
+placeholder="Paste image URL here"
+>
+
+
+<label>Article Content</label>
+
+<textarea
+id="content"
+placeholder="Write your article here..."
+></textarea>
+
+
+<button onclick="saveArticle()">
+Save Article
+</button>
+
+<button onclick="closeArticleForm()">
+Cancel
+</button>
+
+<p id="message"></p>
+
+</div>
+
+
+<!-- ARTICLES -->
+
+<div class="card">
+
+<h2>📚 Published Articles</h2>
+
+<div id="articleList"></div>
+
+</div>
+
+
+</div>
+
+</div>
+
+
+<script>
+
+var editingIndex = -1;
+
+
+/* LOGIN */
+
+function login() {
+
+    var email =
+        document.getElementById("email").value.trim();
+
+    var password =
+        document.getElementById("password").value.trim();
+
+    if (
+        email === "admin@sunhope.com" &&
+        password === "SunHope123"
+    ) {
+
+        document.getElementById("loginBox")
+            .style.display = "none";
+
+        document.getElementById("dashboard")
+            .style.display = "block";
+
+        displayArticles();
+
+    } else {
+
+        document.getElementById("loginMessage")
+            .innerHTML =
+            "❌ Incorrect email or password.";
+
+    }
+
+}
+
+
+/* LOGOUT */
+
+function logout() {
+
+    document.getElementById("dashboard")
+        .style.display = "none";
+
+    document.getElementById("loginBox")
+        .style.display = "block";
+
+}
+
+
+/* OPEN ARTICLE FORM */
+
+function openArticleForm() {
+
+    editingIndex = -1;
+
+    document.getElementById("formTitle")
+        .innerHTML =
+        "📰 Add New Article";
+
+    document.getElementById("title").value = "";
+
+    document.getElementById("image").value = "";
+
+    document.getElementById("content").value = "";
+
+    document.getElementById("articleForm")
+        .style.display = "block";
+
+}
+
+
+/* CLOSE ARTICLE FORM */
+
+function closeArticleForm() {
+
+    document.getElementById("articleForm")
+        .style.display = "none";
+
+}
+
+
+/* GET ARTICLES */
+
+function getArticles() {
+
+    return JSON.parse(
+        localStorage.getItem("sunHopeArticles")
+    ) || [];
+
+}
+
+
+/* DISPLAY ARTICLES */
+
+function displayArticles() {
+
+    var articles = getArticles();
+
+    var list =
+        document.getElementById("articleList");
+
+    if (articles.length === 0) {
+
+        list.innerHTML =
+            "<p>No articles published yet.</p>";
+
+        return;
+
+    }
+
+    list.innerHTML = "";
+
+
+    articles.forEach(function(article, index) {
+
+        var box =
+            document.createElement("div");
+
+        box.className = "article";
+
+
+        var imageHTML = "";
+
+        if (article.image) {
+
+            imageHTML =
+                "<img src='" +
+                article.image +
+                "'>";
+
+        }
+
+
+        box.innerHTML =
+
+            imageHTML +
+
+            "<div class='category'>" +
+            article.category +
+            "</div>" +
+
+            "<h3>" +
+            article.title +
+            "</h3>" +
+
+            "<p>" +
+            article.content +
+            "</p>" +
+
+            "<small>Published: " +
+            article.date +
+            "</small>" +
+
+            "<br>" +
+
+            "<button class='edit' " +
+            "onclick='editArticle(" +
+            index +
+            ")'>" +
+            "✏️ Edit" +
+            "</button>" +
+
+            "<button class='delete' " +
+            "onclick='deleteArticle(" +
+            index +
+            ")'>" +
+            "🗑️ Delete" +
+            "</button>";
+
+
+        list.appendChild(box);
+
+    });
+
+}
+
+
+/* EDIT */
+
+function editArticle(index) {
+
+    var articles = getArticles();
+
+    var article = articles[index];
+
+    editingIndex = index;
+
+    document.getElementById("formTitle")
+        .innerHTML =
+        "✏️ Edit Article";
+
+    document.getElementById("title").value =
+        article.title;
+
+    document.getElementById("category").value =
+        article.category;
+
+    document.getElementById("image").value =
+        article.image || "";
+
+    document.getElementById("content").value =
+        article.content;
+
+    document.getElementById("articleForm")
+        .style.display = "block";
+
+}
+
+
+/* SAVE */
+
+function saveArticle() {
+
+    var title =
+        document.getElementById("title")
+        .value.trim();
+
+    var category =
+        document.getElementById("category")
+        .value;
+
+    var image =
+        document.getElementById("image")
+        .value.trim();
+
+    var content =
+        document.getElementById("content")
+        .value.trim();
+
+
+    if (title === "" || content === "") {
+
+        document.getElementById("message")
+            .innerHTML =
+            "❌ Please enter a title and content.";
+
+        return;
+
+    }
+
+
+    var articles = getArticles();
+
+
+    if (editingIndex === -1) {
+
+        articles.unshift({
+
+            title: title,
+
+            category: category,
+
+            image: image,
+
+            content: content,
+
+            date:
+                new Date().toLocaleDateString()
+
+        });
+
+    } else {
+
+        articles[editingIndex].title =
+            title;
+
+        articles[editingIndex].category =
+            category;
+
+        articles[editingIndex].image =
+            image;
+
+        articles[editingIndex].content =
+            content;
+
+    }
+
+
+    localStorage.setItem(
+        "sunHopeArticles",
+        JSON.stringify(articles)
+    );
+
+
+    document.getElementById("message")
+        .innerHTML =
+        "✅ Article saved successfully.";
+
+    displayArticles();
+
+}
+
+
+/* DELETE */
+
+function deleteArticle(index) {
+
+    if (!confirm("Delete this article?")) {
+        return;
+    }
+
+    var articles = getArticles();
+
+    articles.splice(index, 1);
+
+    localStorage.setItem(
+        "sunHopeArticles",
+        JSON.stringify(articles)
+    );
+
+    displayArticles();
+
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sun Hope | Add Article</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 20px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        .container {
+            padding: 25px 20px;
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .form-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            margin-top: 18px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 250px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background: #111827;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>☀️ Sun Hope</h1>
+    </header>
+
+    <div class="container">
+
+        <div class="form-box">
+
+            <h2>Add New Article</h2>
+
+            <label>Article Title</label>
+            <input type="text" placeholder="Enter article title">
+
+            <label>Category</label>
+
+            <select>
+                <option>Kenya</option>
+                <option>World</option>
+                <option>Business</option>
+                <option>Sports</option>
+                <option>Technology</option>
+                <option>Opinion</option>
+            </select>
+
+            <label>Article Content</label>
+
+            <textarea placeholder="Write your article here..."></textarea>
+
+            <button>Publish Article</button>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
